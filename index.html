@@ -156,11 +156,12 @@ textarea { resize: vertical; min-height: 64px; line-height: 1.4; }
 .btn[aria-pressed=true] { border-color: var(--accent); color: var(--accent); }
 #ioLabel { font-size: 12px; }
 .tl-body { display: grid; grid-template-columns: 44px minmax(0, 1fr); }
-.tl-heads { position: relative; border-right: 1px solid var(--line); height: 198px; }
+.tl-body { max-height: max(200px, 36vh); overflow-y: auto; }
+.tl-heads { position: relative; border-right: 1px solid var(--line); height: 268px; }
 .tl-head { position: absolute; left: 0; right: 0; display: grid; place-items: center; font: 600 11px var(--mono); color: var(--muted); letter-spacing: 0.04em; }
 .tl-head button { border: 1px solid var(--line); background: var(--panel-2); border-radius: 4px; font: 600 11px var(--mono); color: var(--fg); padding: 2px 5px; }
 .tl-head button[aria-pressed=false] { color: var(--muted); text-decoration: line-through; background: transparent; }
-.tl-scroll { overflow-x: auto; overflow-y: hidden; position: relative; height: 198px; }
+.tl-scroll { overflow-x: auto; overflow-y: hidden; position: relative; height: 268px; }
 .tl-inner { position: relative; height: 100%; min-width: 100%; }
 .ruler { position: absolute; left: 0; right: 0; top: 0; height: 24px; border-bottom: 1px solid var(--line); cursor: ew-resize; touch-action: none; }
 .tick { position: absolute; top: 0; height: 100%; border-left: 1px solid var(--line); pointer-events: none; }
@@ -168,12 +169,16 @@ textarea { resize: vertical; min-height: 64px; line-height: 1.4; }
 .tick span { position: absolute; top: 4px; left: 4px; font: 500 10px var(--mono); color: var(--muted); white-space: nowrap; }
 .mk { position: absolute; top: 3px; width: 11px; height: 14px; margin-left: -5px; background: #4aa3ff; clip-path: polygon(0 0, 100% 0, 100% 60%, 50% 100%, 0 60%); cursor: pointer; z-index: 2; }
 .track { position: absolute; left: 0; right: 0; cursor: default; touch-action: none; }
-#v2Track { top: 30px; height: 34px; }
-#v1Track { top: 68px; height: 34px; }
-#a1Track { top: 106px; height: 26px; }
-#a2Track { top: 136px; height: 26px; }
-#capTrack { top: 166px; height: 26px; cursor: pointer; }
-.track[data-k="2"] { background: rgba(255,255,255,0.015); }
+#v4Track { top: 27px; height: 28px; }
+#v3Track { top: 58px; height: 28px; }
+#v2Track { top: 89px; height: 28px; }
+#v1Track { top: 120px; height: 28px; }
+#a1Track { top: 151px; height: 20px; }
+#a2Track { top: 174px; height: 20px; }
+#a3Track { top: 197px; height: 20px; }
+#a4Track { top: 220px; height: 20px; }
+#capTrack { top: 243px; height: 22px; cursor: pointer; }
+.track[data-k="2"], .track[data-k="4"] { background: rgba(255,255,255,0.015); }
 .clipv, .clipa { position: absolute; top: 0; height: 100%; border-radius: 4px; overflow: hidden; cursor: grab; }
 .clipv { background: #2d4a78; border: 1px solid #4a6ea6; color: #dbe6f7; font-size: 11.5px; padding: 0 8px; display: flex; align-items: center; white-space: nowrap; }
 .clipv .cn { overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
@@ -190,8 +195,10 @@ textarea { resize: vertical; min-height: 64px; line-height: 1.4; }
 .xdis { position: absolute; top: 3px; bottom: 3px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.7); background: linear-gradient(to right, rgba(45,74,120,0.9), rgba(240,168,58,0.55)); z-index: 2; pointer-events: none; }
 .xdis::after { content: "⨯"; position: absolute; inset: 0; display: grid; place-items: center; font-size: 12px; color: #fff; }
 .xdis.bad { border-style: dashed; border-color: var(--rec); background: rgba(239,91,79,0.25); }
-.clipv.img, .clipv.t2.img { background: #5b4a24; border-color: #8f7640; }
+.clipv.img, .clipv.t2.img, .clipv.t3.img, .clipv.t4.img { background: #5b4a24; border-color: #8f7640; }
 .clipv.t2 { background: #4a3a78; border-color: #6c58a8; }
+.clipv.t3 { background: #2c5e63; border-color: #3f8a90; }
+.clipv.t4 { background: #6a3352; border-color: #9a4f7a; }
 .clipv.off { background: #5a1f22; border-color: #93393e; color: #ffd0cc; }
 .clipv.dim, .clipa.dim { opacity: 0.4; }
 .clipa canvas { display: block; width: 100%; height: 100%; pointer-events: none; }
@@ -214,6 +221,22 @@ textarea { resize: vertical; min-height: 64px; line-height: 1.4; }
 .tl-hint { position: absolute; top: 2px; font: 500 11px var(--mono); background: var(--fg); color: var(--bg); padding: 2px 6px; border-radius: 4px; pointer-events: none; z-index: 6; white-space: nowrap; }
 .playhead { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--rec); pointer-events: none; z-index: 3; }
 .playhead::before { content: ""; position: absolute; top: 0; left: -5px; border: 6px solid transparent; border-top: 8px solid var(--rec); }
+
+/* Library page */
+.lib-grid { display: grid; gap: 8px; }
+.lib-grid.scenes { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); }
+.lib-grid.chars { grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); }
+.lib-tile { border: 1px solid var(--line); background: var(--panel-2); border-radius: 8px; padding: 0; overflow: hidden; display: flex; flex-direction: column; text-align: left; cursor: pointer; }
+.lib-tile img { display: block; width: 100%; background: repeating-conic-gradient(#2a2d36 0 25%, #23262f 0 50%) 0 0 / 14px 14px; }
+.lib-grid.scenes img { aspect-ratio: 16 / 9; object-fit: cover; }
+.lib-grid.chars img { aspect-ratio: 5 / 6; object-fit: contain; }
+.lib-tile span { font-size: 12px; padding: 5px 7px; color: var(--fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lib-tile:hover { border-color: var(--accent); }
+.lib-tile:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.lib-tile:disabled { opacity: 0.5; cursor: progress; }
+.tts-more summary { cursor: pointer; font-size: 13px; color: var(--muted); }
+.tts-more[open] { display: flex; flex-direction: column; gap: 10px; }
+.tts-more[open] summary { margin-bottom: 2px; }
 
 /* Edit page bits */
 .kv { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 4px 10px; font-size: 13px; }
@@ -320,7 +343,7 @@ kbd { font: 500 11.5px var(--mono); background: var(--bg); border: 1px solid var
             <button class="btn small" data-place="top" title="Place on V2 at the playhead, for B-roll or picture in picture">Place on top</button>
             <button class="btn small" data-place="append" title="Add to the end of V1">Append</button>
           </div>
-          <p class="note">Select a clip, then add it at the playhead. Or drag it straight onto V1 or V2.</p>
+          <p class="note">Select a clip, then add it at the playhead. Or drag it straight onto any track.</p>
         </div>
         <div class="group">
           <span class="label">Auto captions</span>
@@ -346,6 +369,47 @@ kbd { font: 500 11.5px var(--mono); background: var(--bg); border: 1px solid var
           <div class="progress" aria-hidden="true"><div id="asrBar"></div></div>
           <div class="status" id="asrStatus" role="status"></div>
           <p class="note">The model downloads once, then runs entirely in this browser. Your footage never leaves the device.</p>
+        </div>
+      </div>
+
+      <!-- LIBRARY -->
+      <div class="page" data-p="library" hidden>
+        <div>
+          <h2>Library</h2>
+          <p class="lede">Scenes, characters and voices for Jack videos. Click a tile to drop it on the timeline at the playhead.</p>
+        </div>
+        <div class="group">
+          <span class="label">Scenes</span>
+          <div class="lib-grid scenes" id="libScenes"></div>
+          <p class="note">A scene goes on V1 and runs from the playhead to the end of the timeline. Drag its edge to change the length.</p>
+        </div>
+        <div class="group">
+          <span class="label">Characters</span>
+          <div class="seg" id="charSide" role="group" aria-label="Where the character stands">
+            <button data-v="left" aria-pressed="true" title="Left side, on V2">Left · V2</button><button data-v="right" aria-pressed="false" title="Right side, on V3">Right · V3</button><button data-v="center" aria-pressed="false" title="Centered, on V2">Center · V2</button>
+          </div>
+          <div class="lib-grid chars" id="libChars"></div>
+          <p class="note">Characters have transparent backgrounds. Select one on the timeline to change its zoom, position or opacity. Your own images work the same way: import them on the Media page.</p>
+        </div>
+        <div class="group" id="voiceBox">
+          <span class="label">Voice lines</span>
+          <div class="field"><span>Voice</span><select id="ttsPreset"></select></div>
+          <details class="tts-more">
+            <summary>Fine-tune the voice</summary>
+            <div class="field"><span>Base voice</span><select id="ttsVoice"></select></div>
+            <div class="field"><span>Speed</span><div class="with-val"><input type="range" id="ttsSpeed" min="0.6" max="1.6" step="0.05" value="1"><output id="o-ttsSpeed">1.00×</output></div></div>
+            <div class="field"><span>Pitch</span><div class="with-val"><input type="range" id="ttsPitch" min="-7" max="7" step="1" value="0"><output id="o-ttsPitch">0</output></div></div>
+            <label class="check"><input type="checkbox" id="ttsRobot"> Robot effect</label>
+          </details>
+          <textarea id="ttsText" rows="5" aria-label="Lines to speak" placeholder="Type a line to speak. For a conversation, put each line on its own row and start it with a voice name, like:&#10;Doomer: it's over.&#10;Zoomer: bro it's literally Tuesday."></textarea>
+          <label class="check"><input type="checkbox" id="ttsCaps" checked> Add captions for the lines</label>
+          <div class="row">
+            <button class="btn primary" id="ttsBtn">Generate and add at the playhead</button>
+            <button class="btn" id="ttsRegen" hidden>Regenerate missing voice lines</button>
+          </div>
+          <div class="progress" aria-hidden="true"><div id="ttsBar"></div></div>
+          <div class="status" id="ttsStatus" role="status"></div>
+          <p class="note">Lines go on A4, one after another, and the playhead moves to the end so the next line follows on. Voices come from Kokoro, an open speech model that downloads once (about 90 MB) and then runs in this browser.</p>
         </div>
       </div>
 
@@ -508,19 +572,27 @@ kbd { font: 500 11.5px var(--mono); background: var(--bg); border: 1px solid var
     </div>
     <div class="tl-body">
       <div class="tl-heads">
-        <div class="tl-head" style="top:30px;height:34px"><button data-kind="v" data-k="2" aria-pressed="true">V2</button></div>
-        <div class="tl-head" style="top:68px;height:34px"><button data-kind="v" data-k="1" aria-pressed="true">V1</button></div>
-        <div class="tl-head" style="top:106px;height:26px"><button data-kind="a" data-k="1" aria-pressed="true">A1</button></div>
-        <div class="tl-head" style="top:136px;height:26px"><button data-kind="a" data-k="2" aria-pressed="true">A2</button></div>
-        <div class="tl-head" style="top:166px;height:26px">ST1</div>
+        <div class="tl-head" style="top:27px;height:28px"><button data-kind="v" data-k="4" aria-pressed="true">V4</button></div>
+        <div class="tl-head" style="top:58px;height:28px"><button data-kind="v" data-k="3" aria-pressed="true">V3</button></div>
+        <div class="tl-head" style="top:89px;height:28px"><button data-kind="v" data-k="2" aria-pressed="true">V2</button></div>
+        <div class="tl-head" style="top:120px;height:28px"><button data-kind="v" data-k="1" aria-pressed="true">V1</button></div>
+        <div class="tl-head" style="top:151px;height:20px"><button data-kind="a" data-k="1" aria-pressed="true">A1</button></div>
+        <div class="tl-head" style="top:174px;height:20px"><button data-kind="a" data-k="2" aria-pressed="true">A2</button></div>
+        <div class="tl-head" style="top:197px;height:20px"><button data-kind="a" data-k="3" aria-pressed="true">A3</button></div>
+        <div class="tl-head" style="top:220px;height:20px"><button data-kind="a" data-k="4" aria-pressed="true">A4</button></div>
+        <div class="tl-head" style="top:243px;height:22px">ST1</div>
       </div>
       <div class="tl-scroll" id="tlScroll" data-tool="select">
         <div class="tl-inner" id="tlInner">
           <div class="ruler" id="ruler"></div>
+          <div class="track" id="v4Track" data-k="4"></div>
+          <div class="track" id="v3Track" data-k="3"></div>
           <div class="track" id="v2Track" data-k="2"></div>
           <div class="track" id="v1Track" data-k="1"></div>
           <div class="track" id="a1Track" data-k="1"></div>
           <div class="track" id="a2Track" data-k="2"></div>
+          <div class="track" id="a3Track" data-k="3"></div>
+          <div class="track" id="a4Track" data-k="4"></div>
           <div class="track" id="capTrack"></div>
           <div class="range" id="rangeOv" hidden></div>
           <div class="snapline" id="snapLine" hidden></div>
@@ -534,6 +606,7 @@ kbd { font: 500 11.5px var(--mono); background: var(--bg); border: 1px solid var
 
   <nav class="pages" aria-label="Pages">
     <button data-page="media" aria-current="page"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18M8 5v4M16 5v4"/></svg>Media</button>
+    <button data-page="library"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>Library</button>
     <button data-page="edit"><svg viewBox="0 0 24 24"><path d="M3 7h12M3 12h18M3 17h9"/><path d="M18 4v6M15 17h6"/></svg>Edit</button>
     <button data-page="captions"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 14h4M13 14h4M7 10h10"/></svg>Captions</button>
     <button data-page="deliver"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M4 19h16"/></svg>Deliver</button>
@@ -577,6 +650,7 @@ kbd { font: 500 11.5px var(--mono); background: var(--bg); border: 1px solid var
   <form method="dialog" style="margin-top:16px;text-align:right"><button class="btn">Close</button></form>
 </dialog>
 
+<script src="library.js"></script>
 <script>
 /* =========================================================================
    Wordcut Studio — browser prototype
@@ -641,7 +715,7 @@ const S = {
   // Edit decision list: each clip shows media m from [in, out) at timeline position `start`
   // on track 1 or 2. Each track's picture (V) and sound (A) are linked, so one clip drives both.
   clips: [],             // [{ id, track, m, start, in, out, vol, fx?: { scale, x, y, opacity } }]
-  tracks: { 1: { mute: false, hide: false }, 2: { mute: false, hide: false } },
+  tracks: { 1: { mute: false, hide: false }, 2: { mute: false, hide: false }, 3: { mute: false, hide: false }, 4: { mute: false, hide: false } },
   markers: [],           // [{ id, t, name }] in timeline time
   mark: { in: null, out: null },   // In / Out range in timeline time
   sel: null,             // selected caption id
@@ -759,7 +833,8 @@ const toVTT = () => 'WEBVTT\n\n' + captionCues().map(c => `${stamp(c.s, '.')} --
    to the words as clips are cut, trimmed and moved. Track 2 sits above track 1. */
 const EPS = 1e-4;
 const MIN_CLIP = 1 / TC_FPS;
-const TRACKS = [1, 2];
+const TRACKS = [1, 2, 3, 4];
+const freshTracks = () => Object.fromEntries(TRACKS.map(k => [k, { mute: false, hide: false }]));
 const FX0 = { scale: 100, x: 0, y: 0, opacity: 1 };
 const qf = t => Math.round(t * TC_FPS) / TC_FPS;           // snap to the frame grid
 const MEDIA = id => S.pool.find(m => m.id === id) || null;
@@ -794,7 +869,7 @@ function clipAt(t, k) {
 }
 // The caption showing at timeline time t: look down from the top track for a clip whose media has a caption there.
 function captionAtTl(t) {
-  for (const k of [2, 1]) {
+  for (const k of [...TRACKS].reverse()) {
     const c = clipAt(t, k);
     if (!c) continue;
     const src = srcAt(c, t);
@@ -1043,7 +1118,7 @@ function resetProject() {
   players.clear();
   S.pool = []; S.poolSel = null; S.captions = []; S.clips = []; S.markers = [];
   S.mark = { in: null, out: null }; S.sel = null; S.selClips = []; S.selGap = null;
-  S.tracks = { 1: { mute: false, hide: false }, 2: { mute: false, hide: false } };
+  S.tracks = freshTracks();
   PEAKS.clear();
   clock.t = 0;
   resetHistory();
@@ -1129,7 +1204,7 @@ function drawClipPicture(ctx, W, H, L, k) {
   else if (!med.url) drawOffline(ctx, W, H, med.name);
   else if (med.kind === 'image') {
     const im = imgOf(med);
-    // On V2 a still keeps its whole frame (logos, lower thirds); on V1 it follows the Deliver framing.
+    // Above V1 a still keeps its whole frame (logos, characters); on V1 it follows the Deliver framing.
     if (im.complete && im.naturalWidth) drawFit(ctx, im, im.naturalWidth, im.naturalHeight, W, H, k === 1 ? S.out.fit === 'contain' ? 'contain' : 'cover' : 'contain');
   }
   else {
@@ -1226,7 +1301,7 @@ function drawFrame(ctx, W, H, t) {
   ctx.save();
   ctx.clearRect(0, 0, W, H);
   ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);   // shows through gaps
-  for (const k of TRACKS) {                           // V1 first, V2 on top
+  for (const k of TRACKS) {                           // V1 first, higher tracks on top
     if (S.tracks[k].hide) continue;
     for (const L of layersAt(t, k)) drawClipPicture(ctx, W, H, L, k);
   }
@@ -1475,7 +1550,7 @@ function showPage(p) {
   S.page = p;
   $$('.page').forEach(el => el.hidden = el.dataset.p !== p);
   $$('.pages button').forEach(b => b.dataset.page === p ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
-  $('#timeline').hidden = !(p === 'edit' || p === 'captions' || p === 'media');
+  $('#timeline').hidden = !(p === 'edit' || p === 'captions' || p === 'media' || p === 'library');
   if (p === 'captions') syncStyleControls();
   requestAnimationFrame(() => { sizePreview(); renderTimeline(); });
 }
@@ -1514,7 +1589,7 @@ function renderPool() {
 }
 
 function drawWave(cv, c, pxW) {
-  const w = Math.max(1, Math.min(4096, Math.round(pxW))), h = 22;
+  const w = Math.max(1, Math.min(4096, Math.round(pxW))), h = 16;
   cv.width = w; cv.height = h;
   const pk = PEAKS.get(c.m);
   if (!pk) return;
@@ -1530,7 +1605,7 @@ function drawWave(cv, c, pxW) {
   }
 }
 
-const ROWS = { v2: [30, 34], v1: [68, 34], a1: [106, 26], a2: [136, 26], st: [166, 26] };
+const ROWS = { v4: [27, 28], v3: [58, 28], v2: [89, 28], v1: [120, 28], a1: [151, 20], a2: [174, 20], a3: [197, 20], a4: [220, 20], st: [243, 22] };
 function trackFromY(y) {
   for (const [key, [top, h]] of Object.entries(ROWS)) if (y >= top - 2 && y < top + h + 2) return key === 'st' ? null : +key[1];
   return null;
@@ -1558,7 +1633,8 @@ function renderTimeline() {
   $$('#ruler .mk').forEach(el => { const m = S.markers.find(x => x.id === el.dataset.mid); el.title = `${m.name} · ${tc(m.t)}`; });
 
   // Each clip draws a picture block on V<track> and a linked sound block on A<track>.
-  const rows = { v1: $('#v1Track'), v2: $('#v2Track'), a1: $('#a1Track'), a2: $('#a2Track') };
+  const rows = {};
+  TRACKS.forEach(k => { rows['v' + k] = $(`#v${k}Track`); rows['a' + k] = $(`#a${k}Track`); });
   Object.values(rows).forEach(r => { r.innerHTML = ''; });
   for (const c of S.clips) {
     const med = MEDIA(c.m), name = med ? med.name : 'Missing media', off = !med || (!med.url && med.kind !== 'demo');
@@ -1570,7 +1646,7 @@ function renderTimeline() {
     const fades = `${c.fadeIn ? `<i class="fade in" style="width:${c.fadeIn * pps}px"></i>` : ''}${c.fadeOut ? `<i class="fade out" style="width:${c.fadeOut * pps}px"></i>` : ''}`;
     if (!med || med.kind !== 'audio') {
       const ve = base.cloneNode(false);
-      ve.className = 'clipv' + (sel ? ' sel' : '') + (off ? ' off' : '') + (c.track === 2 ? ' t2' : '') + (med && med.kind === 'image' ? ' img' : '') + (S.tracks[c.track].hide ? ' dim' : '');
+      ve.className = 'clipv' + (sel ? ' sel' : '') + (off ? ' off' : '') + (c.track > 1 ? ' t' + c.track : '') + (med && med.kind === 'image' ? ' img' : '') + (S.tracks[c.track].hide ? ' dim' : '');
       ve.innerHTML = fades + '<i class="h" data-edge="l"></i><span class="cn"></span><i class="h" data-edge="r"></i><i class="fh" data-fade="l" title="Drag to fade in"></i><i class="fh" data-fade="r" title="Drag to fade out"></i>';
       ve.querySelector('.cn').textContent = (off ? 'Offline · ' : '') + (spd(c) !== 1 ? `${Math.round(spd(c) * 100)}% · ` : '') + name;
       rows['v' + c.track].appendChild(ve);
@@ -1682,7 +1758,7 @@ function renderClipBox() {
     const speeds = [25, 50, 75, 100, 125, 150, 200, 300, 400];
     if (!speeds.includes(sp)) speeds.push(sp), speeds.sort((a, b) => a - b);
     h += `<div class="kv"><span>Clip</span><b class="clipname"></b>
-      <span>Track</span><b>V${c.track}${isImg ? '' : ` / A${c.track}`}</b>
+      <span>Track</span><b>${med && med.kind === 'audio' ? `A${c.track}` : `V${c.track}${isImg ? '' : ` / A${c.track}`}`}</b>
       <span>Position</span><b class="tc">${tc(c.start)} – ${tc(clipEnd(c))}</b>
       ${isImg ? '' : `<span>Source in</span><b class="tc">${tc(c.in)}</b>
       <span>Source out</span><b class="tc">${tc(c.out)}</b>`}
@@ -1826,6 +1902,7 @@ function refreshAll() {
   pruneSel();
   clock.t = clamp(clock.t, 0, tlEnd());
   sizePreview(); renderPool(); renderTimeline(); renderList(); renderEditor(); renderOutChips(); setPlayIcon(); syncUndoBtns();
+  if (typeof syncRegenBtn === 'function') syncRegenBtn();
 }
 
 /* Toolbar transitions and speed: they act on the selected clips, or on the clip under the playhead. */
@@ -2803,12 +2880,357 @@ function download(blob, name) {
 $('#srtBtn').addEventListener('click', () => S.captions.length ? download(new Blob([toSRT()], { type: 'text/plain' }), (S.name || 'captions') + '.srt') : toast('No captions to export yet.'));
 $('#vttBtn').addEventListener('click', () => S.captions.length ? download(new Blob([toVTT()], { type: 'text/vtt' }), (S.name || 'captions') + '.vtt') : toast('No captions to export yet.'));
 
+/* ---------------- 8. Jack library: scenes, characters, voice lines ----------------
+   Library art lives in library.js as SVG. Adding a tile rasterizes it to a PNG file, so it
+   behaves exactly like an imported image (preview, export, relink). Voice lines come from
+   Kokoro (kokoro-js) in a worker; each line becomes a WAV file in the pool, an A4 clip and,
+   optionally, captions. Pool items remember where they came from (`lib`, `tts`), so a saved
+   project can rebuild them on open instead of asking for the files. */
+const LIB = window.JACK_LIB || { characters: [], scenes: [] };
+const libAsset = id => LIB.scenes.find(a => a.id === id) || LIB.characters.find(a => a.id === id) || null;
+const svgUrl = svg => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+function rasterize(svg, scale) {
+  return new Promise((resolve, reject) => {
+    const im = new Image();
+    im.onload = () => {
+      const cv = document.createElement('canvas');
+      cv.width = Math.round(im.naturalWidth * scale); cv.height = Math.round(im.naturalHeight * scale);
+      cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
+      cv.toBlob(b => b ? resolve(b) : reject(new Error('rasterize failed')), 'image/png');
+    };
+    im.onerror = () => reject(new Error('rasterize failed'));
+    im.src = svgUrl(svg);
+  });
+}
+async function libFile(a) {
+  const scene = LIB.scenes.includes(a);
+  return new File([await rasterize(a.svg, scene ? 1 : 2)], a.name + '.png', { type: 'image/png' });
+}
+// Library material replaces the demo clip, the way an import does.
+function leaveDemo() {
+  if (!S.pool.some(m => m.kind === 'demo')) return false;
+  resetProject();
+  if (!$('#projName').dataset.touched && S.name === 'Demo project') { S.name = 'Jack video'; $('#projName').value = S.name; }
+  return true;
+}
+// After new voice lines run past the old end, stretch the stills that ran to the old end (scene, characters) to match.
+function stretchStills(oldEnd) {
+  const end = tlEnd();
+  if (!(oldEnd > 0) || end <= oldEnd + EPS) return;
+  for (const c of S.clips) {
+    const med = MEDIA(c.m);
+    if (med && med.kind === 'image' && Math.abs(clipEnd(c) - oldEnd) < 0.01) c.out += (end - oldEnd) * spd(c);
+  }
+}
+// A pool item for library asset a, made once per project and reused after that.
+async function libMedia(a) {
+  let med = S.pool.find(m => m.lib === a.id && m.url);
+  if (med) return med;
+  leaveDemo();
+  const file = await libFile(a), info = await probeMedia(file);
+  med = S.pool.find(m => m.lib === a.id);
+  if (med) Object.assign(med, { file, url: info.url, w: info.w, h: info.h });
+  else { med = { id: uid(), name: file.name, kind: 'image', duration: IMG_LEN, w: info.w, h: info.h, file, url: info.url, lib: a.id }; S.pool.push(med); }
+  return med;
+}
+// Put a still on track k from t, running to the end of the timeline (at least IMG_LEN).
+function placeStill(id, k, t) {
+  t = qf(Math.max(0, t));
+  const len = qf(Math.max(IMG_LEN, tlEnd() - t));
+  liftRange(t, t + len, [k]);
+  const c = newClip(id, k, t, IMG_IN, IMG_IN + len);
+  S.clips.push(c); sortClips();
+  S.selClips = [c.id]; S.sel = null; S.selGap = null;
+  return c;
+}
+// Stand a character on the bottom edge of the frame, on the left, right or center.
+function charFx(med, side) {
+  const { W, H } = outDims(540), f = Math.min(W / med.w, H / med.h), dh = med.h * f;
+  const want = W >= H ? 0.72 * H : Math.min(0.5 * H, 0.62 * W * med.h / med.w);
+  const s = clamp(want / dh, 0.1, 2);
+  const y = Math.round(clamp((H / 2 - s * dh / 2) / H * 100, -50, 50));
+  const x = side === 'center' ? 0 : Math.round((side === 'left' ? -1 : 1) * (W >= H ? 24 : 22));
+  return { scale: Math.round(s * 100), x, y, opacity: 1 };
+}
+let charSide = 'left', libBusy = false;
+async function addLibAsset(a) {
+  if (libBusy) return;
+  libBusy = true; $$('.lib-tile').forEach(b => { b.disabled = true; });
+  try {
+    pause();
+    const med = await libMedia(a), scene = LIB.scenes.includes(a);
+    const k = scene ? 1 : charSide === 'right' ? 3 : 2;
+    edit(() => { const c = placeStill(med.id, k, curTime()); if (!scene) c.fx = charFx(med, charSide); });
+    S.poolSel = med.id;
+    refreshAll();
+  } catch (e) { toast(`Couldn't add "${a.name}". ${e.message || e}`); }
+  libBusy = false; $$('.lib-tile').forEach(b => { b.disabled = false; });
+}
+function renderLibrary() {
+  const tile = a => {
+    const b = document.createElement('button');
+    b.className = 'lib-tile'; b.title = `Add ${a.name} at the playhead`;
+    b.innerHTML = `<img alt="" loading="lazy"><span></span>`;
+    b.querySelector('img').src = svgUrl(a.svg); b.querySelector('span').textContent = a.name;
+    b.addEventListener('click', () => addLibAsset(a));
+    return b;
+  };
+  $('#libScenes').replaceChildren(...LIB.scenes.map(tile));
+  $('#libChars').replaceChildren(...LIB.characters.map(tile));
+}
+$$('#charSide button').forEach(b => b.addEventListener('click', () => {
+  charSide = b.dataset.v;
+  $$('#charSide button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+}));
+
+/* Voice lines */
+const KOKORO_VOICES = ['am_michael', 'am_fenrir', 'am_puck', 'am_echo', 'am_eric', 'am_liam', 'am_onyx', 'am_adam', 'am_santa',
+  'bm_george', 'bm_fable', 'bm_lewis', 'bm_daniel',
+  'af_heart', 'af_bella', 'af_nicole', 'af_sarah', 'af_kore', 'af_aoede', 'af_nova', 'af_sky', 'af_alloy', 'af_jessica', 'af_river',
+  'bf_emma', 'bf_isabella', 'bf_alice', 'bf_lily'];
+const voiceLabel = v => `${v.slice(3, 4).toUpperCase()}${v.slice(4)} · ${v[0] === 'a' ? 'US' : 'UK'} ${v[1] === 'm' ? 'male' : 'female'}`;
+// Character voices: a Kokoro voice, a speaking speed and a pitch shift in semitones.
+const VOICE_PRESETS = {
+  jack:     { name: 'Jack · plain',          voice: 'am_michael', speed: 1,    pitch: 0 },
+  doomer:   { name: 'Doomer · deep, slow',   voice: 'am_fenrir',  speed: 0.88, pitch: -3 },
+  boomer:   { name: 'Boomer · gravelly',     voice: 'bm_george',  speed: 0.95, pitch: -2 },
+  zoomer:   { name: 'Zoomer · fast',         voice: 'am_puck',    speed: 1.2,  pitch: 1 },
+  shocked:  { name: 'Shocked · high',        voice: 'am_puck',    speed: 1.1,  pitch: 5 },
+  npc:      { name: 'NPC · robotic',         voice: 'am_echo',    speed: 1,    pitch: -1, robot: true },
+  boss:     { name: 'Boss · British',        voice: 'bm_fable',   speed: 1,    pitch: -1 },
+  jill:     { name: 'Jill',                  voice: 'af_heart',   speed: 1,    pitch: 0 },
+  narrator: { name: 'Narrator · deep',       voice: 'am_michael', speed: 0.95, pitch: -2 },
+};
+const TTS_RATE = 24000;
+const TTS_SRC = `
+import { KokoroTTS } from 'https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/dist/kokoro.web.js';
+let tts = null;
+self.onmessage = async (e) => {
+  const { id, sentences, voice, speed } = e.data;
+  try {
+    if (!tts) tts = await KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX', {
+      dtype: 'q8', device: 'wasm', progress_callback: (p) => self.postMessage({ type: 'progress', p })
+    });
+    const parts = [];
+    for (const text of sentences) {
+      const a = await tts.generate(text, { voice, speed });
+      parts.push({ text, audio: a.audio, rate: a.sampling_rate });
+    }
+    self.postMessage({ type: 'done', id, parts }, parts.map(p => p.audio.buffer));
+  } catch (err) {
+    self.postMessage({ type: 'error', id, msg: String((err && err.message) || err) });
+  }
+};`;
+let ttsWorker = null, ttsBusy = false;
+const ttsJobs = new Map();
+function ttsFiles() { return ttsWorker.files || (ttsWorker.files = {}); }
+function ttsSpeak(sentences, voice, speed) {
+  if (!ttsWorker) {
+    ttsWorker = new Worker(URL.createObjectURL(new Blob([TTS_SRC], { type: 'text/javascript' })), { type: 'module' });
+    ttsWorker.onerror = e => { ttsJobs.forEach(j => j.reject(new Error(e.message || 'Worker failed to start'))); ttsJobs.clear(); ttsWorker = null; };
+    ttsWorker.onmessage = ({ data }) => {
+      if (data.type === 'progress') {
+        const p = data.p;
+        if (p.status === 'progress' && p.file) {
+          const files = ttsFiles();
+          files[p.file] = { loaded: p.loaded || 0, total: p.total || 0 };
+          const v = Object.values(files), L = v.reduce((a, x) => a + x.loaded, 0), T = v.reduce((a, x) => a + x.total, 0);
+          if (T) { $('#ttsBar').style.width = (L / T * 100).toFixed(1) + '%'; setStatus('#ttsStatus', `Downloading voices · ${(L / 1048576).toFixed(0)} of ${(T / 1048576).toFixed(0)} MB`, ''); }
+        }
+        return;
+      }
+      const job = ttsJobs.get(data.id);
+      if (!job) return;
+      ttsJobs.delete(data.id);
+      if (data.type === 'done') job.resolve(data.parts); else job.reject(new Error(data.msg));
+    };
+  }
+  const id = uid();
+  return new Promise((resolve, reject) => {
+    ttsJobs.set(id, { resolve, reject });
+    ttsWorker.postMessage({ id, sentences, voice, speed });
+  });
+}
+const splitSentences = text => (text.match(/[^.!?…]+[.!?…]*["')\]]*\s*/g) || [text]).map(x => x.trim()).filter(Boolean);
+// Where speech starts and ends in a chunk (Kokoro pads each sentence with a little silence).
+function voicedSpan(a) {
+  let peak = 0;
+  for (let i = 0; i < a.length; i++) { const v = Math.abs(a[i]); if (v > peak) peak = v; }
+  const th = peak * 0.06;
+  let s = 0, e = a.length - 1;
+  while (s < e && Math.abs(a[s]) < th) s++;
+  while (e > s && Math.abs(a[e]) < th) e--;
+  return [s, e + 1];
+}
+// Resample by f: plays f times faster, so the pitch goes up by f and the length shrinks by f.
+function resample(a, f) {
+  if (Math.abs(f - 1) < 1e-3) return a;
+  const n = Math.max(1, Math.floor(a.length / f)), out = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const x = i * f, j = Math.floor(x), fr = x - j;
+    out[i] = (a[j] || 0) * (1 - fr) + (a[j + 1] || 0) * fr;
+  }
+  return out;
+}
+function robotize(a, rate) {
+  const out = new Float32Array(a.length), w = 2 * Math.PI * 55 / rate;
+  for (let i = 0; i < a.length; i++) out[i] = a[i] * (0.35 + 0.65 * Math.sin(w * i));
+  return out;
+}
+function wavFile(a, rate, name) {
+  const buf = new ArrayBuffer(44 + a.length * 2), v = new DataView(buf);
+  const str = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+  str(0, 'RIFF'); v.setUint32(4, 36 + a.length * 2, true); str(8, 'WAVE'); str(12, 'fmt ');
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+  str(36, 'data'); v.setUint32(40, a.length * 2, true);
+  for (let i = 0; i < a.length; i++) v.setInt16(44 + i * 2, clamp(a[i], -1, 1) * 0x7fff, true);
+  return new File([buf], name, { type: 'audio/wav' });
+}
+// Speak one line with voice settings v. Returns { file, duration, words } with word times in the file.
+async function synthLine(text, v) {
+  const f = Math.pow(2, (v.pitch || 0) / 12);
+  const parts = await ttsSpeak(splitSentences(text), v.voice, clamp(v.speed / f, 0.5, 2));
+  const rate = parts[0] ? parts[0].rate : TTS_RATE, gap = Math.round(0.12 * rate);
+  const chunks = [], words = [];
+  let len = 0;
+  for (const p of parts) {
+    let a = resample(p.audio, f);
+    if (v.robot) a = robotize(a, rate);
+    const [s, e] = voicedSpan(a);
+    const tokens = p.text.split(/\s+/).filter(Boolean);
+    if (tokens.length && e > s) words.push(...spreadWords(tokens, (len + s) / rate, (len + e) / rate));
+    chunks.push(a); len += a.length;
+    if (p !== parts[parts.length - 1]) { chunks.push(new Float32Array(gap)); len += gap; }
+  }
+  const all = new Float32Array(len);
+  let o = 0;
+  for (const c of chunks) { all.set(c, o); o += c.length; }
+  return { all, rate, words };
+}
+function currentVoice() {
+  return { voice: $('#ttsVoice').value, speed: +$('#ttsSpeed').value, pitch: +$('#ttsPitch').value, robot: $('#ttsRobot').checked };
+}
+function applyPreset(key) {
+  const p = VOICE_PRESETS[key];
+  if (!p) return;
+  $('#ttsVoice').value = p.voice; $('#ttsSpeed').value = p.speed; $('#ttsPitch').value = p.pitch; $('#ttsRobot').checked = !!p.robot;
+  syncVoiceOutputs();
+}
+function syncVoiceOutputs() {
+  $('#o-ttsSpeed').textContent = (+$('#ttsSpeed').value).toFixed(2) + '×';
+  const p = +$('#ttsPitch').value; $('#o-ttsPitch').textContent = (p > 0 ? '+' : '') + p;
+}
+// "Doomer: it's over" -> that preset; lines without a known name use the voice picked above.
+function parseScript(text) {
+  const keys = Object.keys(VOICE_PRESETS);
+  return text.split(/\n+/).map(l => l.trim()).filter(Boolean).map(l => {
+    const m = l.match(/^([A-Za-z][\w ]{0,20}):\s*(.+)$/);
+    const key = m && keys.find(k => k === m[1].trim().toLowerCase() || VOICE_PRESETS[k].name.toLowerCase().startsWith(m[1].trim().toLowerCase()));
+    return key ? { text: m[2], v: Object.assign({}, VOICE_PRESETS[key]), who: VOICE_PRESETS[key].name.split(' · ')[0] }
+               : { text: m ? m[2] : l, v: currentVoice(), who: m ? m[1].trim() : (VOICE_PRESETS[$('#ttsPreset').value] || { name: 'Voice' }).name.split(' · ')[0] };
+  });
+}
+let lineNo = 0;
+async function lineMedia(line) {
+  const { all, rate, words } = await synthLine(line.text, line.v);
+  lineNo = Math.max(lineNo, S.pool.filter(m => m.tts).length) + 1;
+  const name = `Line ${lineNo} · ${line.who}.wav`;
+  const file = wavFile(all, rate, name), info = await probeMedia(file);
+  const med = { id: uid(), name, kind: 'audio', duration: all.length / rate, w: 0, h: 0, file, url: info.url,
+    tts: { text: line.text, voice: line.v.voice, speed: line.v.speed, pitch: line.v.pitch || 0, robot: !!line.v.robot, who: line.who } };
+  return { med, words };
+}
+async function generateLines() {
+  if (ttsBusy) return;
+  const lines = parseScript($('#ttsText').value);
+  if (!lines.length) { toast('Type a line for the voice to say.'); return; }
+  ttsBusy = true; $('#ttsBtn').disabled = true; $('#ttsBar').style.width = '0%';
+  pause();
+  try {
+    setStatus('#ttsStatus', ttsWorker ? 'Speaking…' : 'Loading the voice model…', '');
+    let t = curTime(), done = 0;
+    if (t > 0 && Math.abs(t - trackEnd(4)) < 0.01) t = qf(t + 0.25);   // leave a beat after the last line
+    for (const line of lines) {
+      const { med, words } = await lineMedia(line);
+      if (leaveDemo()) t = 0;
+      S.pool.push(med);
+      computePeaks(med.file).then(p => { if (MEDIA(med.id) && p) { PEAKS.set(med.id, p); renderTimeline(); } });
+      const len = Math.max(MIN_CLIP, Math.floor(med.duration * TC_FPS + 1e-6) / TC_FPS), oldEnd = tlEnd();
+      edit(() => {
+        liftRange(t, t + len, [4]);
+        const c = newClip(med.id, 4, t, 0, len);
+        S.clips.push(c); sortClips();
+        if ($('#ttsCaps').checked && words.length) S.captions.push(...buildCaptions(words, S.style).map(cap => Object.assign(cap, { m: med.id })));
+        stretchStills(oldEnd);
+        S.selClips = [c.id]; S.sel = null; S.selGap = null;
+      });
+      t = qf(t + len + 0.25);
+      seek(t);
+      done++;
+      setStatus('#ttsStatus', `Added ${done} of ${lines.length} line${lines.length > 1 ? 's' : ''}.`, done === lines.length ? 'ok' : '');
+      $('#ttsBar').style.width = (done / lines.length * 100) + '%';
+      refreshAll();
+    }
+  } catch (err) {
+    setStatus('#ttsStatus', ttsHint(String(err.message || err)), 'err');
+  }
+  ttsBusy = false; $('#ttsBtn').disabled = false;
+}
+function ttsHint(msg) {
+  if (EMBEDDED || /fetch|network|load|import|CSP|Content Security|worker/i.test(msg))
+    return "Couldn't download the voice model. Run the local build (see the README) with an internet connection the first time; after that the voices work offline.";
+  return 'Voice generation failed: ' + msg;
+}
+// Rebuild voice lines whose audio isn't loaded (a project opened from a file), from the text they were made from.
+async function regenLines() {
+  if (ttsBusy) return;
+  const todo = S.pool.filter(m => m.tts && !m.url);
+  if (!todo.length) return;
+  ttsBusy = true; $('#ttsRegen').disabled = true;
+  try {
+    let n = 0;
+    for (const m of todo) {
+      setStatus('#ttsStatus', `Regenerating ${++n} of ${todo.length}…`, '');
+      const { all, rate } = await synthLine(m.tts.text, m.tts);
+      const file = wavFile(all, rate, m.name), info = await probeMedia(file);
+      Object.assign(m, { file, url: info.url });
+      computePeaks(file).then(p => { if (p) { PEAKS.set(m.id, p); renderTimeline(); } });
+    }
+    setStatus('#ttsStatus', `Regenerated ${todo.length} voice line${todo.length > 1 ? 's' : ''}.`, 'ok');
+  } catch (err) { setStatus('#ttsStatus', ttsHint(String(err.message || err)), 'err'); }
+  ttsBusy = false; $('#ttsRegen').disabled = false;
+  refreshAll();
+}
+// Library images rebuild instantly when a project opens.
+async function relinkLibrary() {
+  for (const m of S.pool.filter(m => m.lib && !m.url)) {
+    const a = libAsset(m.lib);
+    if (!a) continue;
+    const file = await libFile(a), info = await probeMedia(file);
+    Object.assign(m, { file, url: info.url, w: info.w, h: info.h });
+  }
+}
+function syncRegenBtn() {
+  const n = S.pool.filter(m => m.tts && !m.url).length;
+  $('#ttsRegen').hidden = !n;
+  $('#ttsRegen').textContent = `Regenerate ${n} missing voice line${n > 1 ? 's' : ''}`;
+}
+$('#ttsPreset').innerHTML = Object.entries(VOICE_PRESETS).map(([k, p]) => `<option value="${k}">${p.name}</option>`).join('');
+$('#ttsVoice').innerHTML = KOKORO_VOICES.map(v => `<option value="${v}">${voiceLabel(v)}</option>`).join('');
+$('#ttsPreset').addEventListener('change', e => applyPreset(e.target.value));
+['ttsSpeed', 'ttsPitch'].forEach(id => $('#' + id).addEventListener('input', syncVoiceOutputs));
+$('#ttsBtn').addEventListener('click', generateLines);
+$('#ttsRegen').addEventListener('click', regenLines);
+applyPreset('jack');
+renderLibrary();
+
 /* ---------------- 1b. Project save / open ---------------- */
 $('#projName').addEventListener('input', e => { S.name = e.target.value; e.target.dataset.touched = '1'; });
 $('#saveBtn').addEventListener('click', () => {
   const data = {
     app: 'wordcut', version: 3, name: S.name, savedAt: new Date().toISOString(),
-    pool: S.pool.map(({ id, name, kind, duration, w, h }) => ({ id, name, kind, duration, w, h })),
+    pool: S.pool.map(({ id, name, kind, duration, w, h, lib, tts }) => ({ id, name, kind, duration, w, h, lib, tts })),
     style: S.style, out: S.out, captions: S.captions, clips: S.clips, markers: S.markers, tracks: S.tracks
   };
   download(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }), (S.name || 'project') + '.wordcut.json');
@@ -2845,10 +3267,16 @@ $('#openFile').addEventListener('change', async e => {
     S.style = Object.assign({}, BASE_STYLE, d.style); S.out = Object.assign(S.out, d.out);
     S.captions = captions; S.clips = clips; sortClips();
     S.markers = Array.isArray(d.markers) ? d.markers : [];
-    if (d.tracks) S.tracks = d.tracks;
+    S.tracks = Object.assign(freshTracks(), d.tracks || {});
     clock.t = 0; resetHistory();
+    await relinkLibrary();
     refreshAll(); renderPresets(); syncStyleControls();
-    const offline = S.pool.filter(m => !m.url && m.kind !== 'demo');
+    const voices = S.pool.filter(m => m.tts && !m.url).length;
+    const offline = S.pool.filter(m => !m.url && m.kind !== 'demo' && !m.tts);
+    if (voices) {
+      toast(`Project opened. Press "Regenerate" on the Library page to rebuild ${voices} voice line${voices > 1 ? 's' : ''}${offline.length ? ', then import the other missing files on the Media page' : ''}.`);
+      showPage('library');
+    } else
     if (offline.length) {
       toast(`Project opened. Import ${offline.map(m => `"${m.name}"`).join(', ')} on the Media page to relink ${offline.length > 1 ? 'them' : 'it'}.`);
       showPage('media');

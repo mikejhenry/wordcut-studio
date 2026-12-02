@@ -29,14 +29,24 @@ Use Chrome or Edge for WebGPU acceleration. Without WebGPU it falls back to the 
 | Page | What happens |
 |---|---|
 | **Media** | Import video, audio and image files into the media pool, add them to the timeline, generate captions per file on-device |
-| **Edit** | Two-track timeline (V1/A1, V2/A2) plus ST1 captions. Cut, trim, ripple, roll, slip, slide, markers, In/Out, undo. Remove pauses. Fix caption text and timing |
+| **Library** | Built-in scenes and characters for Jack (wojak-style) videos, plus text-to-speech voice lines that land on the timeline with captions |
+| **Edit** | Four-track timeline (V1/A1 to V4/A4) plus ST1 captions. Cut, trim, ripple, roll, slip, slide, markers, In/Out, undo. Remove pauses. Fix caption text and timing |
 | **Captions** | Style presets (Punch, Karaoke, Boxed, Clean, Terminal, Story, Comic, Neon) plus font, color, outline, glow, animation and layout controls |
 | **Deliver** | 9:16 / 4:5 / 1:1 / 16:9 / source, crop or blurred-fit, 720p/1080p, 24/30/60 fps. Render burned-in MP4/WebM, or export SRT/VTT |
+
+### Library page (Jack videos)
+
+- **Scenes:** bedroom at night, office, warehouse, kitchen, street at night, park, basement and a dark void. Clicking one puts it on V1 from the playhead to the end of the timeline.
+- **Characters:** Jack, Sad, Happy, Angry, Shocked, Smug, Doomer, Boomer, Zoomer, NPC, Boss Jack and Jill, on transparent backgrounds. Pick Left (V2), Right (V3) or Center (V2) and click a character: it lands standing on the bottom edge of the frame for the current Deliver aspect.
+- All of this art is original and drawn in `library.js` as SVG, so the repo ships no third-party meme images. Your own images import on the Media page as before.
+- **Voice lines:** type a line, pick a voice, and press Generate. The audio goes on A4 at the playhead, with captions if you want them, and the playhead moves to the end so the next line follows. For a conversation, write one line per row starting with a voice name (`Doomer: it's over.`). Voices: Jack, Doomer (deep, slow), Boomer, Zoomer (fast), Shocked (high), NPC (robotic), Boss, Jill and Narrator. Each is a Kokoro voice plus speed, pitch and an optional robot effect, all adjustable under "Fine-tune the voice".
+- Speech comes from [Kokoro-82M](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX) (Apache 2.0) via `kokoro-js` in a Web Worker. The model (about 90 MB) downloads from Hugging Face on first use and is cached. The browser's built-in speech voices aren't used because they can't be recorded to a file.
+- Saved projects remember where library images and voice lines came from. Library images rebuild automatically on open; voice lines rebuild from their text with "Regenerate missing voice lines".
 
 ### Edit page (modeled on DaVinci Resolve's Edit page)
 
 - **Media pool** with any number of files. Add the selected one at the playhead with Insert (F9), Overwrite (F10), Place on top (V2) or Append, or drag it onto V1 or V2. Opening a project marks missing files offline; importing a file with the same name relinks it.
-- **Two tracks.** Each track's picture and sound are linked (V1/A1, V2/A2), with a real waveform. V2 sits on top of V1 for B-roll. Each clip has volume, zoom, position and opacity, plus a one-click picture-in-picture preset. Click a track name to hide V or mute A. Drag a clip up or down to change tracks.
+- **Four tracks.** Each track's picture and sound are linked (V1/A1 to V4/A4), with a real waveform. Higher tracks sit on top, for B-roll, characters and overlays. Each clip has volume, zoom, position and opacity, plus a one-click picture-in-picture preset. Click a track name to hide V or mute A. Drag a clip up or down to change tracks.
 - **ST1 caption track.** Captions are stored against the source footage of the file they came from, so they follow every cut, and SRT/VTT export uses the edited timing.
 - **Toolbar:** the bar above the timeline groups every editing control: Tools (Select, Trim, Blade), History, Edit (Cut, Ripple delete, Marker, Snap), Transitions (Fade in, Fade out, Dissolve), Speed, Captions and View. Fades and speed act on the selected clip; with nothing selected, fades act on the clip under the playhead. On small screens the buttons show icons only.
 - **Transitions:** drag the ▾ in a clip's top corner (or use the inspector) to fade picture and sound in or out. Ctrl+T adds a cross dissolve at the nearest cut. A dissolve needs spare footage past the cut on both sides.
@@ -60,7 +70,7 @@ All in `index.html` for now, organized as modules that map 1:1 onto the native r
 2. **Caption engine** — groups timed words into captions (max words, pauses > 0.6 s, sentence ends, 3.2 s cap). Re-splitting works from the word list, so text edits survive style changes. SRT/VTT export.
 3. **Style presets** — plain data objects. Easy to ship more as paid packs.
 4. **Renderer** — one `drawFrame(ctx, W, H, t)` used for both preview and export, so what you see is what you get. Per-word states (upcoming / active / spoken) drive the animations.
-5. **Transcriber** — Whisper via transformers.js in a Web Worker, WebGPU with CPU fallback, word-level timestamps (falls back to estimated word timing if a model can't give them).
+5. **Transcriber and voices** — Whisper via transformers.js in a Web Worker, WebGPU with CPU fallback, word-level timestamps (falls back to estimated word timing if a model can't give them). Voice lines use Kokoro (kokoro-js) in a second worker.
 6. **UI** — pages, viewer, timeline, inspector.
 7. **Deliver** — canvas + MediaRecorder. Real-time only; this is the main prototype limitation.
 
