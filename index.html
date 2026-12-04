@@ -234,6 +234,11 @@ textarea { resize: vertical; min-height: 64px; line-height: 1.4; }
 .lib-tile:hover { border-color: var(--accent); }
 .lib-tile:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .lib-tile:disabled { opacity: 0.5; cursor: progress; }
+.lib-wrap { position: relative; display: flex; }
+.lib-wrap > .lib-tile { flex: 1; min-width: 0; }
+.lib-tile.mine { border-color: #6c58a8; }
+.lib-del { position: absolute; top: 4px; right: 4px; width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--line); background: rgba(0,0,0,0.7); color: #fff; font-size: 13px; line-height: 1; padding: 0; display: grid; place-items: center; cursor: pointer; }
+.lib-del:hover { background: var(--rec); }
 .tts-more summary { cursor: pointer; font-size: 13px; color: var(--muted); }
 .tts-more[open] { display: flex; flex-direction: column; gap: 10px; }
 .tts-more[open] summary { margin-bottom: 2px; }
@@ -381,6 +386,8 @@ kbd { font: 500 11.5px var(--mono); background: var(--bg); border: 1px solid var
         <div class="group">
           <span class="label">Scenes</span>
           <div class="lib-grid scenes" id="libScenes"></div>
+          <div class="row"><label class="btn small" for="packScenesIn">Add your own scenes</label></div>
+          <input type="file" id="packScenesIn" accept="image/*" multiple hidden>
           <p class="note">A scene goes on V1 and runs from the playhead to the end of the timeline. Drag its edge to change the length.</p>
         </div>
         <div class="group">
@@ -389,7 +396,9 @@ kbd { font: 500 11.5px var(--mono); background: var(--bg); border: 1px solid var
             <button data-v="left" aria-pressed="true" title="Left side, on V2">Left · V2</button><button data-v="right" aria-pressed="false" title="Right side, on V3">Right · V3</button><button data-v="center" aria-pressed="false" title="Centered, on V2">Center · V2</button>
           </div>
           <div class="lib-grid chars" id="libChars"></div>
-          <p class="note">Characters have transparent backgrounds. Select one on the timeline to change its zoom, position or opacity. Your own images work the same way: import them on the Media page.</p>
+          <div class="row"><label class="btn small" for="packCharsIn">Add your own characters</label></div>
+          <input type="file" id="packCharsIn" accept="image/*" multiple hidden>
+          <p class="note">Images you add with "Add your own" are saved in this browser and stay in the Library next to the built-in ones (purple border, × to remove). Use PNGs with transparent backgrounds for characters. Characters have transparent backgrounds. Select one on the timeline to change its zoom, position or opacity. Your own images work the same way: import them on the Media page.</p>
         </div>
         <div class="group" id="voiceBox">
           <span class="label">Voice lines</span>
@@ -2887,6 +2896,8 @@ $('#vttBtn').addEventListener('click', () => S.captions.length ? download(new Bl
    optionally, captions. Pool items remember where they came from (`lib`, `tts`), so a saved
    project can rebuild them on open instead of asking for the files. */
 const LIB = window.JACK_LIB || { characters: [], scenes: [] };
+// Image files bundled in assets/jacks/ (listed in library.js as JACK_LIB.files) sit before the drawn ones.
+for (const f of (LIB.files || []).slice().reverse()) (f.kind === 'scene' ? LIB.scenes : LIB.characters).unshift(Object.assign({ id: 'og:' + f.src, src: 'assets/jacks/' + f.src }, f, { src: 'assets/jacks/' + f.src }));
 const libAsset = id => LIB.scenes.find(a => a.id === id) || LIB.characters.find(a => a.id === id) || null;
 const svgUrl = svg => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
 function rasterize(svg, scale) {
@@ -2904,6 +2915,13 @@ function rasterize(svg, scale) {
 }
 async function libFile(a) {
   const scene = LIB.scenes.includes(a);
+  if (a.blob) return new File([a.blob], a.file, { type: a.blob.type || 'image/png' });
+  if (a.src) {
+    const r = await fetch(a.src);
+    if (!r.ok) throw new Error(`Couldn't load ${a.src}.`);
+    const b = await r.blob();
+    return new File([b], a.src.split('/').pop(), { type: b.type || 'image/png' });
+  }
   return new File([await rasterize(a.svg, scene ? 1 : 2)], a.name + '.png', { type: 'image/png' });
 }
 // Library material replaces the demo clip, the way an import does.
@@ -2971,13 +2989,64 @@ function renderLibrary() {
     const b = document.createElement('button');
     b.className = 'lib-tile'; b.title = `Add ${a.name} at the playhead`;
     b.innerHTML = `<img alt="" loading="lazy"><span></span>`;
-    b.querySelector('img').src = svgUrl(a.svg); b.querySelector('span').textContent = a.name;
+    b.querySelector('img').src = a.blob ? a.url : a.src || svgUrl(a.svg); b.querySelector('span').textContent = a.name;
     b.addEventListener('click', () => addLibAsset(a));
-    return b;
+    if (!a.blob) return b;
+    b.classList.add('mine'); b.title += ' (your image)';
+    const w = document.createElement('div'), del = document.createElement('button');
+    w.className = 'lib-wrap'; del.className = 'lib-del'; del.textContent = '×';
+    del.title = `Remove ${a.name} from your library`; del.setAttribute('aria-label', del.title);
+    del.addEventListener('click', () => removePackItem(a));
+    w.append(b, del);
+    return w;
   };
   $('#libScenes').replaceChildren(...LIB.scenes.map(tile));
   $('#libChars').replaceChildren(...LIB.characters.map(tile));
 }
+/* Your own pack: images you add to the Library are kept in this browser (IndexedDB) and listed
+   after the built-in ones. Pool items made from them carry lib = 'user:<id>', so projects relink them. */
+function packDb() {
+  return new Promise((resolve, reject) => {
+    let r;
+    try { r = indexedDB.open('wordcut-pack', 1); } catch (e) { reject(e); return; }
+    r.onupgradeneeded = () => r.result.createObjectStore('items', { keyPath: 'id' });
+    r.onsuccess = () => resolve(r.result);
+    r.onerror = () => reject(r.error);
+  });
+}
+async function packTx(mode, fn) {
+  const db = await packDb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction('items', mode), req = fn(tx.objectStore('items'));
+    tx.oncomplete = () => resolve(req ? req.result : undefined);
+    tx.onerror = () => reject(tx.error);
+  });
+}
+const packAsset = rec => ({ id: rec.id, name: rec.name, file: rec.file, blob: rec.blob, url: URL.createObjectURL(rec.blob), kind: rec.kind });
+const addPackAsset = a => (a.kind === 'scene' ? LIB.scenes : LIB.characters).push(a);
+const packReady = packTx('readonly', st => st.getAll())
+  .then(recs => { (recs || []).sort((x, y) => x.added - y.added).forEach(r => addPackAsset(packAsset(r))); renderLibrary(); })
+  .catch(() => { /* storage blocked: the pack lasts for this visit only */ });
+async function addPackFiles(files, kind) {
+  let n = 0, unsaved = false;
+  for (const file of [...files]) {
+    if (!file.type.startsWith('image/')) continue;
+    const rec = { id: 'user:' + uid(), name: file.name.replace(/\.[^.]+$/, ''), file: file.name, blob: file, kind, added: Date.now() };
+    try { await packTx('readwrite', st => st.put(rec)); } catch (e) { unsaved = true; }
+    addPackAsset(packAsset(rec)); n++;
+  }
+  renderLibrary();
+  if (unsaved) toast("This browser blocked saving, so your images will stay only until you close the tab.");
+  else if (n) toast(`Added ${n} ${kind === 'scene' ? 'scene' : 'character'}${n > 1 ? 's' : ''} to your library.`);
+}
+async function removePackItem(a) {
+  for (const list of [LIB.scenes, LIB.characters]) { const i = list.indexOf(a); if (i >= 0) list.splice(i, 1); }
+  try { await packTx('readwrite', st => st.delete(a.id)); } catch (e) { /* nothing was saved */ }
+  renderLibrary();
+}
+$('#packCharsIn').addEventListener('change', e => { addPackFiles(e.target.files, 'char'); e.target.value = ''; });
+$('#packScenesIn').addEventListener('change', e => { addPackFiles(e.target.files, 'scene'); e.target.value = ''; });
+
 $$('#charSide button').forEach(b => b.addEventListener('click', () => {
   charSide = b.dataset.v;
   $$('#charSide button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
@@ -3204,6 +3273,7 @@ async function regenLines() {
 }
 // Library images rebuild instantly when a project opens.
 async function relinkLibrary() {
+  await packReady;
   for (const m of S.pool.filter(m => m.lib && !m.url)) {
     const a = libAsset(m.lib);
     if (!a) continue;

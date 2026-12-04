@@ -208,5 +208,8 @@
     { id: 'void', name: 'Dark void', svg: voidScene },
   ];
 
-  window.JACK_LIB = { characters, scenes };
+  // Image files in assets/jacks/, shown first in the Library: { src: 'file.png', name, kind: 'char' | 'scene' }.
+  const files = [];
+
+  window.JACK_LIB = { characters, scenes, files };
 })();
